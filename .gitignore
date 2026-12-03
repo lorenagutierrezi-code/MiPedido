@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+.env
+.pip-tmp/
+.runserver.*.log
+Desarrollar Proyecto MiPedido.html
+Desarrollar Proyecto MiPedido_files/

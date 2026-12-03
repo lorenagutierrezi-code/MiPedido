@@ -1,0 +1,14 @@
+{% extends 'pedidos/base.html' %}
+{% block title %}Productos | MiPedido{% endblock %}
+{% block breadcrumb %}Productos{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">CATÁLOGO</p><h1>Productos</h1><p class="muted">Administra lo que tus clientes pueden pedir.</p></div><a class="button button-primary" href="{% url 'web:producto_nuevo' %}"><span>＋</span> Agregar producto</a></div>
+  <section class="content-card">
+    <div class="card-heading"><div><h2>Tu menú</h2><p>{{ productos|length }} producto{{ productos|length|pluralize:'s' }}</p></div><form class="search-form" method="get"><input type="search" name="q" value="{{ consulta }}" placeholder="Buscar producto"><button class="button button-light" type="submit">Buscar</button></form></div>
+    <div class="table-wrap"><table><thead><tr><th>PRODUCTO</th><th>DESCRIPCIÓN</th><th>PRECIO</th><th>DISPONIBILIDAD</th><th class="align-right">ACCIONES</th></tr></thead><tbody>
+      {% for producto in productos %}
+        <tr><td><strong>{{ producto.nombre }}</strong><small class="table-sub">Añadido {{ producto.creado_en|date:'d M Y' }}</small></td><td class="description-cell">{{ producto.descripcion|default:'Sin descripción'|truncatechars:70 }}</td><td class="money">$ {{ producto.precio|floatformat:0 }} COP</td><td><span class="status {% if producto.activo %}status-entregado{% else %}status-cancelado{% endif %}">{% if producto.activo %}Disponible{% else %}Oculto{% endif %}</span></td><td class="align-right action-cell"><a class="button button-small button-light" href="{% url 'web:producto_editar' producto.id %}">Editar</a><form method="post" action="{% url 'web:producto_disponibilidad' producto.id %}">{% csrf_token %}<button class="button button-small button-quiet" type="submit">{% if producto.activo %}Ocultar{% else %}Activar{% endif %}</button></form></td></tr>
+      {% empty %}<tr><td colspan="5"><div class="empty-state"><span>☕</span><strong>No hay productos todavía</strong><small>Agrega el primero para empezar a armar el menú.</small><a class="button button-primary" href="{% url 'web:producto_nuevo' %}">Agregar producto</a></div></td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+{% endblock %}

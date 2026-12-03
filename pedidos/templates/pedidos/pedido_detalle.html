@@ -1,0 +1,13 @@
+{% extends 'pedidos/base.html' %}
+{% block title %}Pedido #{{ pedido.id }} | MiPedido{% endblock %}
+{% block breadcrumb %}<a href="{% url 'web:pedidos' %}">Pedidos</a> / #{{ pedido.id }}{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">DETALLE DEL PEDIDO</p><h1>Pedido #{{ pedido.id }}</h1><p class="muted">Creado el {{ pedido.creado_en|date:'d M Y, H:i' }}</p></div><span class="status status-{{ pedido.estado }} status-large">{{ pedido.get_estado_display }}</span></div>
+  <div class="detail-grid">
+    <section class="content-card"><div class="card-heading"><div><h2>Productos solicitados</h2><p>Cliente: {{ pedido.cliente.get_full_name|default:pedido.cliente.username }}</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>PRODUCTO</th><th>CANTIDAD</th><th>PRECIO</th><th class="align-right">SUBTOTAL</th></tr></thead><tbody>{% for detalle in pedido.detalles.all %}<tr><td><strong>{{ detalle.producto.nombre }}</strong></td><td>{{ detalle.cantidad }}</td><td>$ {{ detalle.precio_unitario|floatformat:0 }}</td><td class="align-right money">$ {{ detalle.subtotal|floatformat:0 }}</td></tr>{% empty %}<tr><td colspan="4">Este pedido no tiene productos.</td></tr>{% endfor %}</tbody><tfoot><tr><th colspan="3">Total</th><th class="align-right money">$ {{ pedido.total|floatformat:0 }} COP</th></tr></tfoot></table></div>
+      {% if pedido.observaciones %}<div class="note-box"><strong>Observaciones</strong><p>{{ pedido.observaciones }}</p></div>{% endif %}
+    </section>
+    <section class="form-card status-card"><p class="eyebrow">GESTIÓN</p><h2>Actualizar pedido</h2><p class="muted">Cambia el estado para que el equipo pueda hacer seguimiento.</p><form method="post">{% csrf_token %}{% for field in form %}<div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<div class="form-actions"><a class="button button-light" href="{% url 'web:pedidos' %}">Volver</a><button class="button button-primary" type="submit">Guardar cambios</button></div></form></section>
+  </div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'pedidos/base.html' %}
+{% block title %}{% if producto %}Editar producto{% else %}Nuevo producto{% endif %} | MiPedido{% endblock %}
+{% block breadcrumb %}<a href="{% url 'web:productos' %}">Productos</a> / {% if producto %}Editar{% else %}Nuevo{% endif %}{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">CATÁLOGO</p><h1>{% if producto %}Editar producto{% else %}Nuevo producto{% endif %}</h1><p class="muted">Completa la información que aparecerá en el menú.</p></div></div>
+  <section class="form-card"><form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      {% if field.name == 'activo' %}<label class="check-row">{{ field }}<span><strong>{{ field.label }}</strong><small>Los productos ocultos no aparecerán en el menú público.</small></span></label>
+      {% else %}<div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endif %}
+    {% endfor %}
+    <div class="form-actions"><a class="button button-light" href="{% url 'web:productos' %}">Cancelar</a><button class="button button-primary" type="submit">Guardar producto</button></div>
+  </form></section>
+{% endblock %}

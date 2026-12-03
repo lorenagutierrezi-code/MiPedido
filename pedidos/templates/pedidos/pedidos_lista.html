@@ -1,0 +1,13 @@
+{% extends 'pedidos/base.html' %}
+{% block title %}Pedidos | MiPedido{% endblock %}
+{% block breadcrumb %}Pedidos{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">OPERACIÓN</p><h1>Pedidos</h1><p class="muted">Consulta y actualiza los pedidos de tus clientes.</p></div></div>
+  <section class="content-card">
+    <div class="card-heading"><div><h2>Todos los pedidos</h2><p>Selecciona un estado para filtrar la lista.</p></div><form method="get" class="filter-form"><label for="estado">Estado</label><select id="estado" name="estado" class="form-control" onchange="this.form.submit()"><option value="">Todos</option>{% for valor, etiqueta in estados %}<option value="{{ valor }}" {% if estado_actual == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select></form></div>
+    <div class="table-wrap"><table><thead><tr><th>PEDIDO</th><th>CLIENTE</th><th>PRODUCTOS</th><th>FECHA</th><th>ESTADO</th><th class="align-right">TOTAL</th><th></th></tr></thead><tbody>
+      {% for pedido in pedidos %}<tr><td><strong>#{{ pedido.id }}</strong></td><td>{{ pedido.cliente.get_full_name|default:pedido.cliente.username }}</td><td>{{ pedido.detalles.all|length }} artículo{{ pedido.detalles.all|length|pluralize:'s' }}</td><td>{{ pedido.creado_en|date:'d M Y, H:i' }}</td><td><span class="status status-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span></td><td class="align-right money">$ {{ pedido.total|floatformat:0 }}</td><td><a class="button button-small button-light" href="{% url 'web:pedido_detalle' pedido.id %}">Ver</a></td></tr>
+      {% empty %}<tr><td colspan="7"><div class="empty-state"><span>▤</span><strong>No hay pedidos que mostrar</strong><small>Los pedidos aparecerán aquí cuando se registren.</small></div></td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+{% endblock %}

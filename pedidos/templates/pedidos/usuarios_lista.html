@@ -1,0 +1,9 @@
+{% extends 'pedidos/base.html' %}
+{% block title %}Usuarios | MiPedido{% endblock %}
+{% block breadcrumb %}Usuarios{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">CUENTAS Y ACCESOS</p><h1>Usuarios</h1><p class="muted">Consulta los perfiles y roles registrados en MiPedido.</p></div><a class="button button-primary" href="{% url 'web:usuario_nuevo' %}"><span>＋</span> Crear usuario</a></div>
+  <section class="content-card"><div class="card-heading"><div><h2>Perfiles de usuario</h2><p>Los permisos se asignan según el rol.</p></div><form class="search-form" method="get"><input type="search" name="q" value="{{ consulta }}" placeholder="Buscar usuario"><button class="button button-light" type="submit">Buscar</button></form></div>
+    <div class="table-wrap"><table><thead><tr><th>USUARIO</th><th>CORREO</th><th>TELÉFONO</th><th>ROL</th><th>ESTADO</th></tr></thead><tbody>{% for fila in filas %}<tr><td><strong>{{ fila.usuario.get_full_name|default:fila.usuario.username }}</strong><small class="table-sub">@{{ fila.usuario.username }}</small></td><td>{{ fila.usuario.email|default:'—' }}</td><td>{{ fila.perfil.telefono|default:'—' }}</td><td><span class="role-pill">{% if fila.perfil %}{{ fila.perfil.get_rol_display }}{% elif fila.usuario.is_staff %}Administrador{% else %}Sin perfil{% endif %}</span></td><td>{% if fila.usuario.is_active %}<span class="status status-entregado">Activo</span>{% else %}<span class="status status-cancelado">Inactivo</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><span>♙</span><strong>No hay usuarios todavía</strong><small>Crea el primer usuario y asígnale un rol.</small><a class="button button-primary" href="{% url 'web:usuario_nuevo' %}">Crear usuario</a></div></td></tr>{% endfor %}</tbody></table></div>
+  </section>
+{% endblock %}

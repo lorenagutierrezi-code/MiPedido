@@ -1,0 +1,11 @@
+{% extends 'pedidos/base.html' %}
+{% block title %}Nuevo usuario | MiPedido{% endblock %}
+{% block breadcrumb %}<a href="{% url 'web:usuarios' %}">Usuarios</a> / Nuevo{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">CUENTAS Y ACCESOS</p><h1>Crear usuario</h1><p class="muted">Registra una cuenta y asígnale el rol correspondiente.</p></div></div>
+  <section class="form-card"><form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+    <div class="form-actions"><a class="button button-light" href="{% url 'web:usuarios' %}">Cancelar</a><button class="button button-primary" type="submit">Crear cuenta</button></div>
+  </form></section>
+{% endblock %}
