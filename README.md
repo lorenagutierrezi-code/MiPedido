@@ -58,3 +58,15 @@ El servidor toma el precio vigente del producto y guarda una copia en el detalle
 - API REST de productos, pedidos e inicio/cierre de sesión.
 - El panel web propio está disponible en `/`; los clientes Android y JavaFX están pendientes de desarrollo e integración.
 - Panel web propio en `/` con resumen, gestión de productos, pedidos y consulta de perfiles.
+
+## Publicar para una presentación
+
+El archivo `render.yaml` configura una publicación de demostración en Render con PostgreSQL. Para crear el enlace:
+
+1. Sube estos cambios a la rama `main` de GitHub.
+2. Entra en Render y elige **New → Blueprint**; conecta el repositorio `MiPedido`.
+3. Cuando Render solicite `DJANGO_BOOTSTRAP_ADMIN_USERNAME`, `DJANGO_BOOTSTRAP_ADMIN_EMAIL` y `DJANGO_BOOTSTRAP_ADMIN_PASSWORD`, define una cuenta para el sitio publicado. Usa una contraseña nueva y guárdala en un lugar seguro.
+4. Espera a que termine el despliegue. Render mostrará un enlace público con el dominio `onrender.com`; abre ese enlace, inicia sesión y compártelo con el profesor y tus compañeros.
+5. Después de crear la cuenta, elimina las variables `DJANGO_BOOTSTRAP_ADMIN_*` desde **Environment** en Render y vuelve a desplegar. El usuario seguirá guardado en la base de datos.
+
+La cuenta local y la cuenta publicada son distintas, y la base local `db.sqlite3` no se sube a la web. El plan gratuito de Render puede tardar en responder al abrirse después de un periodo sin visitas y su base gratuita tiene vencimiento; úsalo para la demostración, no para guardar información importante.
