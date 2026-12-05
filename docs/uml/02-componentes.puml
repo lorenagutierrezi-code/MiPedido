@@ -1,0 +1,43 @@
+@startuml componentes
+' Arquitectura lógica: tres clientes consumen un único backend Django.
+title MiPedido - Diagrama de componentes
+skinparam componentStyle uml2
+
+actor Administrador
+actor Empleado
+actor Cliente
+
+package "Clientes" {
+  [Panel web\n(plantillas Django)] as Web
+  [App de escritorio\nJavaFX] as Desktop
+  [App móvil\nAndroid / Kotlin] as Mobile
+}
+
+package "Backend MiPedido (Django 6.1)" {
+  [web_views / web_urls\n(panel staff)] as WebViews
+  [API REST DRF\nviews / urls] as Api
+  [Permisos por rol\npermissions.py] as Perm
+  [Serializadores\nserializers.py] as Ser
+  [Modelos ORM\nmodels.py] as Models
+  [Django Admin] as DjAdmin
+  [Autenticación por token\nrest_framework.authtoken] as Auth
+}
+
+database "SQLite (local)\nPostgreSQL (Render)" as DB
+
+Administrador --> Web
+Empleado --> Desktop
+Cliente --> Mobile
+
+Web --> WebViews : HTTP + sesión
+Desktop --> Api : HTTPS / JSON\nAuthorization: Token
+Mobile --> Api : HTTPS / JSON\nAuthorization: Token
+
+Api --> Auth
+Api --> Perm
+Api --> Ser
+Ser --> Models
+WebViews --> Models
+DjAdmin --> Models
+Models --> DB
+@enduml

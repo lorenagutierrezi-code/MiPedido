@@ -1,0 +1,13 @@
+@startuml estados-pedido
+title MiPedido - Ciclo de vida del pedido (esperado)
+[*] --> Pendiente : cliente crea el pedido
+Pendiente --> EnPreparacion : empleado lo toma
+EnPreparacion --> Listo : empleado termina
+Listo --> Entregado : empleado entrega
+Pendiente --> Cancelado
+EnPreparacion --> Cancelado
+Entregado --> [*]
+Cancelado --> [*]
+
+note "Hoy la API acepta cualquier cambio de estado\n(por ejemplo Entregado -> Pendiente).\nValidar las transiciones es una mejora\nregistrada en el tablero." as N1
+@enduml

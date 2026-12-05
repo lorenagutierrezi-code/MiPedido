@@ -1,0 +1,34 @@
+@startuml casos-de-uso
+title MiPedido - Casos de uso
+left to right direction
+actor Cliente
+actor Empleado
+actor Administrador
+Administrador -|> Empleado
+
+rectangle "MiPedido" {
+  usecase "Iniciar / cerrar sesión" as CU01
+  usecase "Consultar menú de productos" as CU02
+  usecase "Crear pedido" as CU03
+  usecase "Consultar mis pedidos" as CU04
+  usecase "Consultar todos los pedidos" as CU05
+  usecase "Cambiar estado del pedido" as CU06
+  usecase "Gestionar productos\n(crear, editar, activar/desactivar)" as CU07
+  usecase "Gestionar usuarios y roles" as CU08
+  usecase "Ver resumen del panel" as CU09
+  usecase "Registrarse como cliente\n(pendiente)" as CU10
+}
+
+Cliente --> CU01
+Cliente --> CU02
+Cliente --> CU03
+Cliente --> CU04
+Cliente --> CU10
+Empleado --> CU01
+Empleado --> CU05
+Empleado --> CU06
+Administrador --> CU07
+Administrador --> CU08
+Administrador --> CU09
+CU03 ..> CU02 : <<include>>
+@enduml
