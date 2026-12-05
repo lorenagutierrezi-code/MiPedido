@@ -1,0 +1,89 @@
+@startuml clases
+' Diagrama de clases del dominio de MiPedido (pedidos/models.py).
+title MiPedido - Diagrama de clases del dominio
+skinparam classAttributeIconSize 0
+hide empty methods
+
+class "User\n(django.contrib.auth)" as User {
+  id: int
+  username: str
+  email: str
+  is_staff: bool
+  is_superuser: bool
+}
+
+class PerfilUsuario {
+  id: int
+  rol: Rol = CLIENTE
+  telefono: str [0..20]
+  __str__(): str
+}
+
+enum Rol {
+  CLIENTE
+  EMPLEADO
+  ADMINISTRADOR
+}
+
+class Producto {
+  id: int
+  nombre: str [100]
+  descripcion: str
+  precio: Decimal(10,2) {>= 0.01}
+  activo: bool = true
+  creado_en: datetime
+  __str__(): str
+}
+
+class Pedido {
+  id: int
+  estado: Estado = PENDIENTE
+  creado_en: datetime
+  actualizado_en: datetime
+  observaciones: str
+  + total(): Decimal
+  __str__(): str
+}
+
+enum Estado {
+  PENDIENTE
+  EN_PREPARACION
+  LISTO
+  ENTREGADO
+  CANCELADO
+}
+
+class DetallePedido {
+  id: int
+  cantidad: int {>= 1}
+  precio_unitario: Decimal(10,2) {>= 0.01}
+  + subtotal(): Decimal
+  __str__(): str
+}
+
+class "Token\n(rest_framework.authtoken)" as Token {
+  key: str
+  created: datetime
+}
+
+User "1" -- "0..1" PerfilUsuario : perfil_mipedido >
+PerfilUsuario ..> Rol
+User "1" -- "0..1" Token
+User "1" -- "0..*" Pedido : cliente\n(PROTECT) >
+Pedido ..> Estado
+Pedido "1" *-- "1..*" DetallePedido : detalles\n(CASCADE)
+DetallePedido "0..*" --> "1" Producto : (PROTECT)
+
+note bottom of DetallePedido
+  Restricciones de BD:
+  - cantidad >= 1
+  - (pedido, producto) único
+  precio_unitario copia el precio
+  vigente al crear el pedido.
+end note
+
+note right of Pedido
+  total = suma de subtotal
+  de sus detalles
+end note
+@enduml

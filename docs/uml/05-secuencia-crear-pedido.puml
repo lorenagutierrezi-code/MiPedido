@@ -1,0 +1,30 @@
+@startuml secuencia-crear-pedido
+title MiPedido - Secuencia: el cliente crea un pedido desde la app móvil
+actor Cliente
+participant "App móvil" as App
+participant "POST /api/pedidos/\nPedidoViewSet" as View
+participant "TokenAuthentication" as Auth
+participant "PedidoCrearSerializer" as Ser
+database "BD" as DB
+
+Cliente -> App : elige productos y cantidades
+App -> View : JSON {observaciones, detalles[]}\nAuthorization: Token <key>
+View -> Auth : autenticar(token)
+Auth --> View : usuario
+View -> Ser : is_valid()
+Ser -> DB : productos activos con esos id
+alt datos inválidos (vacío, cantidad < 1, inactivo, repetido)
+  Ser --> View : errores
+  View --> App : 400 Bad Request
+else datos válidos
+  View -> Ser : save(cliente=usuario)
+  activate Ser
+  Ser -> DB : BEGIN (transaction.atomic)
+  Ser -> DB : INSERT Pedido (estado = pendiente)
+  Ser -> DB : bulk INSERT DetallePedido\n(precio_unitario = precio vigente)
+  Ser -> DB : COMMIT
+  deactivate Ser
+  View --> App : 201 Created {id, estado, detalles, total}
+  App --> Cliente : confirmación con total
+end
+@enduml

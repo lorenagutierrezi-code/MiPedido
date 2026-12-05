@@ -1,0 +1,79 @@
+# Integración continua de MiPedido: pruebas, cobertura, estilo, complejidad y SonarCloud.
+# Se ejecuta en cada push y en cada pull request hacia main o develop.
+name: Calidad
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas y métricas de código
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # SonarCloud necesita el historial completo para "código nuevo"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Revisar migraciones pendientes
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Pruebas con cobertura (pytest + pytest-cov)
+        run: |
+          mkdir -p reports
+          python -m pytest
+
+      - name: Estilo (flake8)
+        # --exit-zero: el informe no bloquea mientras se corrigen los avisos heredados.
+        # Cuando el código quede limpio, quitar --exit-zero para que sea obligatorio.
+        run: |
+          flake8 --exit-zero --tee --output-file=reports/flake8.txt .
+          echo "Avisos de flake8: $(wc -l < reports/flake8.txt)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Complejidad y mantenibilidad (radon)
+        run: |
+          radon cc pedidos config -a -s --exclude "*/migrations/*" | tee reports/radon-cc.txt
+          radon mi pedidos config -s --exclude "*/migrations/*" | tee reports/radon-mi.txt
+          radon raw pedidos config -s --exclude "*/migrations/*" > reports/radon-raw.txt
+          {
+            echo "### Métricas de código"
+            echo '```'
+            tail -n 1 reports/radon-cc.txt
+            python -m coverage report --format=total | xargs -I{} echo "Cobertura total: {}%"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-calidad
+          path: |
+            reports/
+            coverage.xml
+            htmlcov/
+
+      - name: Análisis SonarCloud
+        # Solo corre si el secreto SONAR_TOKEN está configurado en el repositorio
+        # (los PR desde forks no reciben secretos).
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_HOST_URL: https://sonarcloud.io

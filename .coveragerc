@@ -1,0 +1,19 @@
+[run]
+branch = True
+source =
+    pedidos
+    config
+omit =
+    */migrations/*
+    config/asgi.py
+    config/wsgi.py
+    manage.py
+
+[report]
+show_missing = True
+skip_covered = False
+# Meta acordada en el plan de pruebas (docs/calidad/plan-de-pruebas-iso29119.md).
+fail_under = 70
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:

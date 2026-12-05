@@ -7,3 +7,11 @@ db.sqlite3
 .runserver.*.log
 Desarrollar Proyecto MiPedido.html
 Desarrollar Proyecto MiPedido_files/
+
+# Artefactos de calidad (se generan en local y en CI)
+.coverage
+coverage.xml
+htmlcov/
+reports/
+.pytest_cache/
+.scannerwork/

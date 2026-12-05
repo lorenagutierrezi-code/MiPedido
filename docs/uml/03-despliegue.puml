@@ -1,0 +1,31 @@
+@startuml despliegue
+title MiPedido - Diagrama de despliegue
+node "Render.com" {
+  node "Web Service (Python 3.12)" {
+    artifact "gunicorn + Django\nconfig.wsgi" as App
+    artifact "WhiteNoise\n(archivos estáticos)" as Static
+  }
+  database "PostgreSQL\n(Render)" as PG
+}
+node "PC del empleado" {
+  artifact "MiPedido Escritorio\n(JavaFX, JRE 21)" as Fx
+}
+node "Teléfono Android" {
+  artifact "MiPedido Móvil\n(APK Kotlin)" as Apk
+}
+node "Navegador del administrador" as Browser
+node "GitHub" {
+  artifact "Repositorio MiPedido" as Repo
+  artifact "GitHub Actions\n(workflow Calidad)" as CI
+}
+cloud "SonarCloud" as Sonar
+
+Browser --> App : HTTPS
+Fx --> App : HTTPS /api
+Apk --> App : HTTPS /api
+App --> PG : DATABASE_URL
+App ..> Static
+Repo --> CI : push / pull request
+CI --> Sonar : coverage.xml\njunit.xml
+Repo ..> App : despliegue (Blueprint render.yaml)
+@enduml
