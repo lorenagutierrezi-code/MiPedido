@@ -187,6 +187,7 @@ Cada integrante define sus casos con el prefijo `CP-ESC-` (JavaFX) o `CP-MOV-` (
 | CP-ESC-15 a 24 | Cliente HTTP contra servidor falso: token, 400, PATCH, 403, sin sesión, catálogo público, POST, 404/500/sin conexión, logout, URL | ✅ |
 | CP-ESC-25 a 27 | Roles y permisos; flujo y estados finales | ✅ |
 | CP-ESC-28 a 30 | Validación del formulario de producto; formato de pesos y fechas | ✅ |
+| CP-ESC-31 | Reintenta mientras Render enciende el servidor (503) | ✅ |
 
 ## 6. Pruebas de sistema manuales
 

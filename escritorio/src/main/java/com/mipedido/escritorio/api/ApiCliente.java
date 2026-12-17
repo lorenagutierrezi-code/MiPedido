@@ -21,19 +21,31 @@ import java.util.List;
  */
 public class ApiCliente {
 
-    private static final Duration TIEMPO_ESPERA = Duration.ofSeconds(60);
+    private static final Duration TIEMPO_ESPERA = Duration.ofSeconds(90);
 
     private final HttpClient http;
     private final String urlBase;
     private volatile String token;
+    private int reintentos = 18;
+    private Duration pausaReintento = Duration.ofSeconds(5);
 
     public ApiCliente(String urlBase) {
-        this(urlBase, HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build());
+        this(urlBase, HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(30)).build());
     }
 
     ApiCliente(String urlBase, HttpClient http) {
         this.urlBase = normalizarUrl(urlBase);
         this.http = http;
+    }
+
+    /** Cuántas veces reintentar mientras el servidor se enciende (502/503) y cada cuánto. */
+    void configurarReintentos(int veces, Duration pausa) {
+        this.reintentos = veces;
+        this.pausaReintento = pausa;
+    }
+
+    private static boolean esperandoServidor(int codigo) {
+        return codigo == 502 || codigo == 503;
     }
 
     /** Quita la barra final y agrega http:// si falta. */
@@ -144,8 +156,13 @@ public class ApiCliente {
             peticion.method(metodo, HttpRequest.BodyPublishers.noBody());
         }
         try {
-            HttpResponse<String> respuesta = http.send(
-                    peticion.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            HttpRequest lista = peticion.build();
+            HttpResponse<String> respuesta = http.send(lista, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            // Render (plan gratuito) responde 502/503 mientras enciende el servidor dormido.
+            for (int intento = 1; esperandoServidor(respuesta.statusCode()) && intento <= reintentos; intento++) {
+                Thread.sleep(pausaReintento.toMillis());
+                respuesta = http.send(lista, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            }
             return manejarRespuesta(respuesta.statusCode(), respuesta.body());
         } catch (IOException e) {
             throw new ApiException("No se pudo conectar con el servidor " + urlBase
@@ -170,6 +187,7 @@ public class ApiCliente {
             case 400 -> detalle != null ? detalle : "Los datos enviados no son válidos.";
             case 403 -> "Tu rol no tiene permiso para esta acción.";
             case 404 -> "El registro ya no existe en el servidor.";
+            case 502, 503 -> "El servidor no terminó de encender. Intenta de nuevo en un momento.";
             default -> codigo >= 500
                     ? "El servidor tuvo un error (" + codigo + "). Intenta de nuevo en un momento."
                     : (detalle != null ? detalle : "Respuesta inesperada del servidor (" + codigo + ").");

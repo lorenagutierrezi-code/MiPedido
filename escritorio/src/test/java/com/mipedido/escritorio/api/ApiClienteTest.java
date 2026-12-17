@@ -29,6 +29,7 @@ class ApiClienteTest {
 
     private HttpServer servidor;
     private ApiCliente api;
+    private java.util.concurrent.atomic.AtomicInteger despertando;
     private final Map<String, String> ultimaPeticion = new ConcurrentHashMap<>();
 
     @BeforeEach
@@ -45,6 +46,10 @@ class ApiClienteTest {
         servidor.createContext("/api/logout/", ex -> responder(ex, 204, null));
         servidor.createContext("/api/productos/", ex -> {
             registrar(ex);
+            if (despertando != null && despertando.getAndDecrement() > 0) {
+                responder(ex, 503, "<html>SERVICE WAKING UP</html>");
+                return;
+            }
             if (ex.getRequestMethod().equals("POST")) {
                 if (!"Token tok-1".equals(ex.getRequestHeaders().getFirst("Authorization"))) {
                     responder(ex, 401, "{\"detail\":\"Token inválido.\"}");
@@ -74,8 +79,12 @@ class ApiClienteTest {
             }
         });
         servidor.createContext("/api/caido/", ex -> responder(ex, 500, "<h1>Server Error</h1>"));
+        java.util.concurrent.atomic.AtomicInteger despertando = new java.util.concurrent.atomic.AtomicInteger(2);
+        this.despertando = despertando;
         servidor.start();
         api = new ApiCliente("127.0.0.1:" + servidor.getAddress().getPort() + "/");
+        api.configurarReintentos(3, java.time.Duration.ofMillis(10));
+        despertando.set(0);
     }
 
     @AfterEach
@@ -169,6 +178,16 @@ class ApiClienteTest {
         assertEquals("http://127.0.0.1:8000", ApiCliente.normalizarUrl(" 127.0.0.1:8000/ "));
         assertEquals("https://mipedido.onrender.com", ApiCliente.normalizarUrl("https://mipedido.onrender.com//"));
         assertThrows(IllegalArgumentException.class, () -> ApiCliente.normalizarUrl("  "));
+    }
+
+    @Test
+    @DisplayName("CP-ESC-31: espera a que Render encienda el servidor (503) y reintenta")
+    void esperaServidorDormido() {
+        despertando.set(2);
+        assertEquals(1, api.listarProductos().size());
+        despertando.set(5);
+        ApiException error = assertThrows(ApiException.class, () -> api.listarProductos());
+        assertEquals(503, error.codigo());
     }
 
     private void registrar(HttpExchange ex) throws IOException {
