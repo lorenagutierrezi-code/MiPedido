@@ -174,6 +174,20 @@ Tabla de decisión de permisos sobre `/api/productos/`:
 
 Cada integrante define sus casos con el prefijo `CP-ESC-` (JavaFX) o `CP-MOV-` (Kotlin) en esta sección, partiendo de las plantillas de `docs/plantillas-pruebas/`. Mínimo: lectura del JSON de login, productos y pedidos; manejo de 401 y 400; validaciones de formulario antes de llamar a la API.
 
+#### Escritorio JavaFX (`escritorio/`, JUnit 5 + JaCoCo)
+
+| ID | Caso | Estado |
+| --- | --- | --- |
+| CP-ESC-01 | Lee el pedido y su total como `BigDecimal` | ✅ |
+| CP-ESC-02 | El siguiente estado de `pendiente` es `en_preparacion`; `entregado` no avanza | ✅ |
+| CP-ESC-03 | Un 401 obliga a iniciar sesión otra vez | ✅ |
+| CP-ESC-04 | Cuerpo del PATCH de estado `{"estado":"listo"}` | ✅ |
+| CP-ESC-05 a 10 | Lista de pedidos, campos nulos, estado desconocido, cuerpo de POST, cantidad cero, id del pedido creado | ✅ |
+| CP-ESC-11 a 14 | JSON de login y rol, productos, cuerpo de producto, mensajes de error 400 | ✅ |
+| CP-ESC-15 a 24 | Cliente HTTP contra servidor falso: token, 400, PATCH, 403, sin sesión, catálogo público, POST, 404/500/sin conexión, logout, URL | ✅ |
+| CP-ESC-25 a 27 | Roles y permisos; flujo y estados finales | ✅ |
+| CP-ESC-28 a 30 | Validación del formulario de producto; formato de pesos y fechas | ✅ |
+
 ## 6. Pruebas de sistema manuales
 
 | ID | Flujo | Pasos | Resultado esperado |

@@ -56,7 +56,7 @@ El servidor toma el precio vigente del producto y guarda una copia en el detalle
 - Modelos de usuario/rol, producto, pedido y detalle de pedido.
 - Administración de productos, perfiles y pedidos desde Django Admin.
 - API REST de productos, pedidos e inicio/cierre de sesión.
-- El panel web propio está disponible en `/`; los clientes Android y JavaFX están pendientes de desarrollo e integración.
+- El panel web propio está disponible en `/`. La app de escritorio para Windows está en `escritorio/` (ver `escritorio/README.md`); el cliente Android está pendiente.
 - Panel web propio en `/` con resumen, gestión de productos, pedidos y consulta de perfiles.
 
 ## Publicar para una presentación
