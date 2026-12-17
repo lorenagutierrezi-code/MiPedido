@@ -2,10 +2,14 @@ package com.mipedido.escritorio.util;
 
 import java.util.prefs.Preferences;
 
-/** Guarda en el equipo la dirección del servidor y el último usuario (nunca la contraseña). */
+/**
+ * Dirección del backend y último usuario (nunca la contraseña).
+ * La app usa el servidor publicado en Render; para desarrollo local se puede ejecutar con
+ * -Dmipedido.servidor=http://127.0.0.1:8000.
+ */
 public final class Configuracion {
 
-    public static final String SERVIDOR_POR_DEFECTO = "http://127.0.0.1:8000";
+    public static final String SERVIDOR_POR_DEFECTO = "https://mipedido-no6v.onrender.com";
 
     private static final Preferences PREFERENCIAS =
             Preferences.userRoot().node("com/mipedido/escritorio");
@@ -18,11 +22,7 @@ public final class Configuracion {
         if (porArgumento != null && !porArgumento.isBlank()) {
             return porArgumento;
         }
-        return PREFERENCIAS.get("servidor", SERVIDOR_POR_DEFECTO);
-    }
-
-    public static void guardarServidor(String url) {
-        PREFERENCIAS.put("servidor", url);
+        return SERVIDOR_POR_DEFECTO;
     }
 
     public static String ultimoUsuario() {

@@ -24,8 +24,7 @@ La lista de pedidos se actualiza sola cada 30 segundos para empleados y administ
 
 1. Descomprime `MiPedido-1.0.0-windows.zip` y abre `MiPedido\MiPedido.exe`. No necesita Java instalado: lo trae incluido.
    Como el ejecutable no está firmado, Windows puede mostrar "Windows protegió su PC": elige **Más información → Ejecutar de todas formas**.
-2. Inicia sesión con una cuenta de MiPedido. Por defecto se conecta a `http://127.0.0.1:8000` (el backend local con `python manage.py runserver`).
-   Para usar el sitio publicado en Render, pulsa **Cambiar** debajo del botón y escribe la dirección `https://….onrender.com`. La app la recuerda para la próxima vez.
+2. Inicia sesión con una cuenta de MiPedido. La app se conecta sola al backend publicado en Render (`https://mipedido-no6v.onrender.com`). La primera conexión del día puede tardar hasta un minuto mientras Render enciende el servidor.
 
 ## Desarrollo
 
@@ -33,7 +32,8 @@ Requisitos: JDK 21 y Maven 3.9.
 
 ```powershell
 cd escritorio
-mvn javafx:run          # abre la app
+mvn javafx:run          # abre la app (contra Render)
+mvn javafx:run -Djavafx.run.jvmArgs="-Dmipedido.servidor=http://127.0.0.1:8000"   # contra el backend local
 mvn test                # pruebas JUnit 5 (casos CP-ESC) + informe JaCoCo en target\site\jacoco\index.html
 .\empaquetar.ps1        # genera dist\MiPedido\MiPedido.exe y el .zip
 .\empaquetar.ps1 -Instalador   # además, instalador .exe (requiere WiX Toolset 3)

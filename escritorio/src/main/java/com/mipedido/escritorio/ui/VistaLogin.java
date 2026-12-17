@@ -7,6 +7,7 @@ import com.mipedido.escritorio.api.ApiCliente;
 import com.mipedido.escritorio.modelo.Sesion;
 import com.mipedido.escritorio.util.Configuracion;
 import java.util.function.BiConsumer;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -18,6 +19,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 /** Pantalla de inicio de sesión contra POST /api/login/. */
 public class VistaLogin extends BorderPane {
@@ -25,7 +27,6 @@ public class VistaLogin extends BorderPane {
     private final BiConsumer<ApiCliente, Sesion> alEntrar;
     private final TextField usuario = new TextField(Configuracion.ultimoUsuario());
     private final PasswordField clave = new PasswordField();
-    private final TextField servidor = new TextField(Configuracion.servidor());
     private final Aviso aviso = new Aviso();
     private final Button entrar;
 
@@ -37,22 +38,10 @@ public class VistaLogin extends BorderPane {
 
         usuario.setPromptText("Tu usuario");
         clave.setPromptText("Tu contraseña");
-        servidor.setPromptText(Configuracion.SERVIDOR_POR_DEFECTO);
         entrar = Componentes.primario("Iniciar sesión", this::iniciar);
         entrar.getStyleClass().add("boton-ancho");
         entrar.setDefaultButton(true);
 
-        VBox campoServidor = new VBox(6, etiqueta("Dirección del servidor", "etiqueta-campo"), servidor,
-                etiqueta("Local: http://127.0.0.1:8000 · Publicado: https://<tu-app>.onrender.com", "metrica-nota"));
-        campoServidor.setVisible(false);
-        campoServidor.setManaged(false);
-        Label avanzado = etiqueta("Servidor: " + servidor.getText() + "  ·  Cambiar", "enlace");
-        avanzado.setOnMouseClicked(evento -> {
-            boolean mostrar = !campoServidor.isVisible();
-            campoServidor.setVisible(mostrar);
-            campoServidor.setManaged(mostrar);
-            avanzado.setText(mostrar ? "Ocultar servidor" : "Servidor: " + servidor.getText() + "  ·  Cambiar");
-        });
 
         Label titulo = etiqueta("Inicia sesión", "titulo");
         Label subtitulo = etiqueta("Usa la misma cuenta del sistema MiPedido.", "subtitulo");
@@ -61,7 +50,7 @@ public class VistaLogin extends BorderPane {
                 titulo, subtitulo, espacioFijo(18), aviso,
                 etiqueta("Usuario", "etiqueta-campo"), usuario, espacioFijo(8),
                 etiqueta("Contraseña", "etiqueta-campo"), clave, espacioFijo(14),
-                entrar, espacioFijo(14), avanzado, campoServidor);
+                entrar);
         formulario.getStyleClass().add("login-formulario");
         formulario.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         VBox.setMargin(aviso, new Insets(0, 0, 10, 0));
@@ -108,19 +97,18 @@ public class VistaLogin extends BorderPane {
             aviso.error("Escribe tu usuario y tu contraseña.");
             return;
         }
-        ApiCliente api;
-        try {
-            api = new ApiCliente(servidor.getText().isBlank() ? Configuracion.SERVIDOR_POR_DEFECTO : servidor.getText());
-        } catch (IllegalArgumentException e) {
-            aviso.error(e.getMessage());
-            return;
-        }
+        ApiCliente api = new ApiCliente(Configuracion.servidor());
         ocupado(true);
+        // El plan gratuito de Render "duerme" el servidor; la primera petición puede tardar.
+        PauseTransition espera = new PauseTransition(Duration.seconds(5));
+        espera.setOnFinished(evento -> aviso.info("Conectando con el servidor. La primera vez del día puede tardar hasta un minuto."));
+        espera.play();
         Tareas.ejecutar(() -> api.iniciarSesion(nombre, contrasena), sesion -> {
-            Configuracion.guardarServidor(api.urlBase());
+            espera.stop();
             Configuracion.guardarUltimoUsuario(nombre);
             alEntrar.accept(api, sesion);
         }, error -> {
+            espera.stop();
             ocupado(false);
             aviso.error(error);
             clave.selectAll();
