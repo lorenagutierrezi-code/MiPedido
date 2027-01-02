@@ -33,8 +33,8 @@ interface AuthApi {
 }
 
 object RetrofitClient {
-    private const val BASE_URL = "http://127.0.0.1:8000/"
-
+    // Usa "http://10.0.2.2:8000/" en emulador; "http://127.0.0.1:8000/" con adb reverse
+    private const val BASE_URL = "http://10.0.2.2:8000/"
     val api: AuthApi by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
@@ -62,42 +62,21 @@ class MainActivity : ComponentActivity() {
 fun LoginScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val session = remember { SessionManager(context) }
-
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var token by remember { mutableStateOf(session.getToken()) }
     var mensajeError by remember { mutableStateOf<String?>(null) }
     var cargando by remember { mutableStateOf(false) }
-
+    var cerrandoSesion by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "MiPedido",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = if (token != null) "Bienvenido a tu sesión" else "Inicia sesión para hacer tu pedido",
-            style = MaterialTheme.typography.bodyMedium
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        if (token != null) {
-            Text(
-                text = "Sesión iniciada correctamente",
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = {
+    if (token != null) {
+        Box(modifier = modifier.fillMaxSize()) {
+            CatalogoScreen(
+                token = token!!,
+                onCerrarSesion = {
+                    if (cerrandoSesion) return@CatalogoScreen
+                    cerrandoSesion = true
                     val authHeader = session.getAuthHeader()
                     scope.launch {
                         try {
@@ -106,16 +85,35 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                             }
                         } catch (_: Exception) {
                             // Si falla la red, igual limpiamos la sesión local
+                        } finally {
+                            session.clearSession()
+                            token = null
+                            password = ""
+                            cerrandoSesion = false
                         }
-                        session.clearSession()
-                        token = null
-                        password = ""
                     }
                 }
-            ) {
-                Text("Cerrar sesión")
-            }
-        } else {
+            )
+        }
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "MiPedido",
+                style = MaterialTheme.typography.headlineMedium
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Inicia sesión para hacer tu pedido",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
             OutlinedTextField(
                 value = username,
                 onValueChange = { username = it },
@@ -132,7 +130,6 @@ fun LoginScreen(modifier: Modifier = Modifier) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(
